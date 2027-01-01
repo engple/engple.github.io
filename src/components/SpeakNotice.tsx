@@ -1,0 +1,171 @@
+import React, { useEffect, useRef } from "react"
+
+import { Link } from "gatsby"
+import styled from "styled-components"
+
+import { useSpeakDeadline } from "~/src/hooks/useSpeakDeadline"
+import { type SpeakVariant, useSpeakVariant } from "~/src/hooks/useSpeakVariant"
+import { trackEvent } from "~/src/utils/analytics"
+import { type SpeakPageState } from "~/src/utils/speakPromotion"
+
+interface SpeakNoticeProps {
+  expression?: string
+  slug: string
+  placement: "middle" | "end"
+}
+
+const SpeakNotice: React.FC<SpeakNoticeProps> = ({
+  expression,
+  slug,
+  placement,
+}) => {
+  const deadline = useSpeakDeadline()
+  const variant = useSpeakVariant()
+  const panelRef = useRef<HTMLElement>(null)
+  const isVisible = Boolean(deadline)
+  const slot = getSlot(placement, variant)
+
+  useEffect(() => {
+    if (!panelRef.current || !slot) return
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry?.isIntersecting) return
+
+        trackEvent("speak_notice_view", { slug, slot })
+        observer.disconnect()
+      },
+      { threshold: 0.5 },
+    )
+    observer.observe(panelRef.current)
+
+    return () => observer.disconnect()
+  }, [isVisible, slug, slot])
+
+  if (!deadline) return
+
+  const state: SpeakPageState | undefined = slot && { expression, slug, slot }
+  const copy = getCopy(slot, expression)
+
+  return (
+    <Panel ref={panelRef} aria-label="스픽 광고">
+      <Label>광고 · 스픽 새해 프로모션 {deadline}</Label>
+      <Heading>{copy.heading}</Heading>
+      <Description>{copy.description}</Description>
+      <NoticeLink
+        to="/speak/"
+        state={state}
+        onClick={() => slot && trackEvent("speak_notice_click", { slug, slot })}
+      >
+        {copy.action}
+      </NoticeLink>
+      <Disclosure>
+        [본 게시물은 파트너스 활동의 일환으로 소정의 수수료를 받습니다.]
+      </Disclosure>
+    </Panel>
+  )
+}
+
+const getSlot = (
+  placement: SpeakNoticeProps["placement"],
+  variant?: SpeakVariant,
+): SpeakPageState["slot"] | undefined => {
+  if (placement === "end") return "end"
+
+  return variant && `middle_${variant}`
+}
+
+const getCopy = (slot?: SpeakPageState["slot"], expression?: string) => {
+  if (slot === "end") return END_COPY
+  if (slot === "middle_b") return PARTNER_COPY
+
+  return getExpressionCopy(expression)
+}
+
+const getExpressionCopy = (expression?: string) => ({
+  heading: expression
+    ? `'${expression}' 넣어서 한 문장, 바로 말할 수 있나요?`
+    : "방금 본 표현으로 한 문장, 바로 말할 수 있나요?",
+  description:
+    "읽을 땐 쉬운데 말하려면 막힌다면, 소리 내어 말해본 횟수가 부족한 거예요.",
+  action: "10초 말하기 테스트 해보기",
+})
+
+const PARTNER_COPY = {
+  heading: "영어로 말할 상대가 없다면, AI와 연습해 보세요",
+  description:
+    "말하기 앱 스픽은 필요한 상황을 정해 AI와 영어로 대화할 수 있어요.",
+  action: "스픽이 나에게 맞는지 보기",
+}
+
+const END_COPY = {
+  heading: "영어, 아는데 입에서 안 나온다면",
+  description:
+    "말하기 앱 스픽의 장단점과 환불 조건을 정리했어요. 나에게 맞는지 먼저 확인해 보세요.",
+  action: "나에게 맞는지 확인하기",
+}
+
+const Panel = styled.aside`
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  max-width: var(--post-width);
+  margin: var(--sizing-lg) auto;
+  padding: var(--padding-md);
+  border: 1px solid var(--color-gray-2);
+  border-radius: var(--border-radius-md);
+  background: var(--gradient-surface);
+`
+
+const Label = styled.p`
+  color: var(--color-text-3);
+  font-size: 0.8125rem;
+  font-weight: var(--font-weight-medium);
+`
+
+const Heading = styled.p`
+  color: var(--color-text);
+  font-size: var(--text-title);
+  font-weight: var(--font-weight-bold);
+  line-height: 1.4;
+  word-break: keep-all;
+`
+
+const Description = styled.p`
+  color: var(--color-text-2);
+  font-size: var(--text-base);
+  line-height: 1.6;
+  word-break: keep-all;
+`
+
+const NoticeLink = styled(Link)`
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  margin-top: 4px;
+  padding: 0 20px;
+  border-radius: 999px;
+  background-color: var(--color-primary-strong);
+  color: var(--color-card);
+  font-size: var(--text-base);
+  font-weight: var(--font-weight-bold);
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+
+  &:hover {
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-md);
+  }
+`
+
+const Disclosure = styled.p`
+  color: var(--color-text-3);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+`
+
+export default SpeakNotice

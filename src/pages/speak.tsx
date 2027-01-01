@@ -1,15 +1,21 @@
-import React from "react"
+import React, { useEffect, useState } from "react"
 
 import { Link, type PageProps } from "gatsby"
 import styled from "styled-components"
 
 import SEO from "~/src/components/seo"
-import { SPEAK_PROMOTION_URL } from "~/src/constants"
 import useSiteMetadata from "~/src/hooks/useSiteMetadata"
 import { useSpeakDeadline } from "~/src/hooks/useSpeakDeadline"
 import Layout from "~/src/layouts/layout"
 import { trackEvent } from "~/src/utils/analytics"
-import { type SpeakPageState } from "~/src/utils/speakPromotion"
+import {
+  type SpeakPageState,
+  getSpeakPromotionUrl,
+} from "~/src/utils/speakPromotion"
+
+import freeTalkImage from "../images/speak/free-talk.webp"
+import lessonImage from "../images/speak/lesson.webp"
+import smartReviewImage from "../images/speak/smart-review.webp"
 
 const PAGE_TITLE = "스픽 시작 전 확인할 것 - 장단점, 프리미엄 차이, 환불"
 const PAGE_DESCRIPTION =
@@ -30,27 +36,33 @@ const SPEAKING_TEST = [
   },
 ]
 
-interface Feature {
-  name: string
-  description: string
-  screenshot?: { src: string; alt: string }
-}
+const STATS = [
+  { value: "100문장", label: "20분 동안 말하는 양" },
+  { value: "80%", label: "수업 중 직접 말하는 시간" },
+  { value: "4.8점", label: "App Store 평가 18만 개" },
+]
 
-const FEATURES: Feature[] = [
+const FEATURES = [
   {
     name: "정규 수업: 표현을 배우고 바로 말해요",
     description:
       "짧은 강의로 표현을 익힌 뒤, 그 표현이 들어간 문장을 이어서 소리 내어 말해요. 수준과 관심사에 맞춰 수업을 고를 수 있어요.",
+    image: lessonImage as string,
+    alt: "영어 문장을 소리 내어 말하면 맞게 말한 단어가 초록색으로 표시되는 스픽 말하기 연습 화면",
   },
   {
     name: "프리톡: 내가 쓸 상황을 정해 대화해요",
     description:
-      "카페 주문, 회의, 면접처럼 필요한 상황을 직접 정하고 AI와 대화해요. 사람 앞이 아니라서 틀려도 부담이 덜해요.",
+      "카페 주문, 회의, 면접처럼 필요한 상황을 직접 정하고 AI와 대화해요. 말이 막히면 힌트도 볼 수 있어요. 사람 앞이 아니라서 틀려도 부담이 덜해요.",
+    image: freeTalkImage as string,
+    alt: "AI가 이름을 묻고, 대답할 문장을 힌트로 보여주는 스픽 대화 화면",
   },
   {
     name: "스마트 복습: 막혔던 표현을 다시 말해요",
     description:
       "한 번 배우고 잊어버리지 않도록, 막혔던 표현을 골라 다시 연습하게 해줘요.",
+    image: smartReviewImage as string,
+    alt: "배운 문장을 다시 말하며 복습하는 스픽 화면",
   },
 ]
 
@@ -59,7 +71,9 @@ const SpeakPage: React.FC<PageProps<object, object, SpeakPageState | null>> = ({
 }) => {
   const site = useSiteMetadata()
   const deadline = useSpeakDeadline()
-  const source = location.state
+  // Applied after hydration: the static HTML never knows the source post.
+  const [source, setSource] = useState<SpeakPageState>()
+  useEffect(() => setSource(location.state ?? undefined), [location.state])
   const expression = source?.expression
 
   const trackOutbound = (position: "top" | "bottom") =>
@@ -110,7 +124,7 @@ const SpeakPage: React.FC<PageProps<object, object, SpeakPageState | null>> = ({
           {deadline && (
             <TopAction>
               <ActionLink
-                href={SPEAK_PROMOTION_URL}
+                href={getSpeakPromotionUrl(source?.slot)}
                 rel="sponsored nofollow"
                 onClick={() => trackOutbound("top")}
               >
@@ -123,45 +137,53 @@ const SpeakPage: React.FC<PageProps<object, object, SpeakPageState | null>> = ({
           <Section>
             <SectionTitle>스픽은 말하는 양을 늘려주는 앱이에요</SectionTitle>
             <Paragraph>
-              강의를 듣고 끝내는 대신 계속 소리 내어 말하게 해요. 스픽 안내
-              기준으로 <strong>20분이면 100문장</strong>을 말할 수 있어요.
+              강의를 듣고 끝내는 대신, 배운 표현을 그 자리에서 소리 내어 말해요.
             </Paragraph>
-            {FEATURES.map(({ name, description, screenshot }) => (
+            <Stats>
+              {STATS.map(({ value, label }) => (
+                <li key={label}>
+                  <strong>{value}</strong>
+                  {label}
+                </li>
+              ))}
+            </Stats>
+            <StatsNote>
+              스픽 홈페이지·App Store 한국 기준, 2027년 1월 1일 확인
+            </StatsNote>
+            {FEATURES.map(({ name, description, image, alt }) => (
               <FeatureItem key={name}>
                 <FeatureName>{name}</FeatureName>
                 <Paragraph>{description}</Paragraph>
-                {screenshot ? (
-                  <Screenshot
-                    src={screenshot.src}
-                    alt={screenshot.alt}
+                <Screenshot>
+                  <img
+                    src={image}
+                    alt={alt}
+                    width={640}
+                    height={640}
                     loading="lazy"
                   />
-                ) : (
-                  process.env.NODE_ENV === "development" && (
-                    <ScreenshotPlaceholder>
-                      직접 쓴 스픽 화면 자리 (개발 환경에서만 보여요)
-                    </ScreenshotPlaceholder>
-                  )
-                )}
+                  <figcaption>화면 출처: 스픽 홈페이지</figcaption>
+                </Screenshot>
               </FeatureItem>
             ))}
           </Section>
 
           <Section>
-            <SectionTitle>이런 분에게는 안 맞을 수 있어요</SectionTitle>
+            <SectionTitle>이런 분이라면 잘 맞아요</SectionTitle>
+            <List>
+              <li>시험 영어는 했는데 말은 안 나오는 분</li>
+              <li>사람과 바로 영어로 대화하기는 부담스러운 분</li>
+              <li>하루 10분이라도 집에서 말하기 연습을 하고 싶은 분</li>
+            </List>
             <Paragraph>
-              유튜브와 블로그의 사용 후기에서 아쉽다고 한 점을 모았어요.
-              하나라도 크게 걸린다면 결제를 미루는 편이 나아요.
+              <strong>이런 분에게는 안 맞을 수 있어요.</strong> 사용 후기에서
+              아쉽다고 한 점을 모았어요.
             </Paragraph>
             <List>
               <li>문법을 원리부터 자세히 배우고 싶은 분</li>
               <li>비슷한 문장을 반복하는 연습이 금방 지루해지는 분</li>
-              <li>하루 10분도 소리 내어 말할 장소나 시간이 없는 분</li>
+              <li>소리 내어 말할 장소나 시간이 없는 분</li>
             </List>
-            <Paragraph>
-              반대로 <strong>시험 영어는 했는데 말은 안 나오는 분</strong>,
-              사람과 바로 영어로 대화하기는 부담스러운 분이라면 써볼 만해요.
-            </Paragraph>
           </Section>
 
           <Section>
@@ -243,7 +265,7 @@ const SpeakPage: React.FC<PageProps<object, object, SpeakPageState | null>> = ({
               </Section>
               <BottomAction>
                 <ActionLink
-                  href={SPEAK_PROMOTION_URL}
+                  href={getSpeakPromotionUrl(source?.slot)}
                   rel="sponsored nofollow"
                   onClick={() => trackOutbound("bottom")}
                 >
@@ -405,8 +427,37 @@ const SectionTitle = styled.h2`
   line-height: 1.4;
 `
 
+const Stats = styled.ul`
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+
+  li {
+    padding: var(--padding-sm) 8px;
+    border-radius: var(--border-radius-md);
+    background-color: var(--color-primary-soft);
+    color: var(--color-text-2);
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    text-align: center;
+  }
+
+  strong {
+    display: block;
+    margin-bottom: 4px;
+    color: var(--color-primary-strong);
+    font-size: var(--text-title);
+  }
+`
+
+const StatsNote = styled.p`
+  margin-top: var(--sizing-sm);
+  color: var(--color-text-3);
+  font-size: var(--text-sm);
+`
+
 const FeatureItem = styled.div`
-  margin-top: var(--sizing-md);
+  margin-top: var(--sizing-lg);
 `
 
 const FeatureName = styled.h3`
@@ -417,21 +468,24 @@ const FeatureName = styled.h3`
   line-height: 1.5;
 `
 
-const Screenshot = styled.img`
-  display: block;
-  width: 100%;
-  max-width: 320px;
+const Screenshot = styled.figure`
+  max-width: 480px;
   margin: 0 auto;
-  border: 1px solid var(--color-divider);
-  border-radius: var(--border-radius-md);
-`
 
-const ScreenshotPlaceholder = styled.div`
-  padding: var(--sizing-lg) var(--padding-md);
-  border-radius: var(--border-radius-md);
-  background-color: var(--color-gray-3);
-  color: var(--color-gray-6);
-  text-align: center;
+  img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--color-divider);
+    border-radius: var(--border-radius-md);
+  }
+
+  figcaption {
+    margin-top: var(--sizing-sm);
+    color: var(--color-text-3);
+    font-size: var(--text-sm);
+    text-align: center;
+  }
 `
 
 const List = styled.ul`

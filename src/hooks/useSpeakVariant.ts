@@ -2,7 +2,9 @@ import { useEffect, useState } from "react"
 
 const VARIANT_KEY = "engple.speakVariant"
 
-export type SpeakVariant = "a" | "b"
+const VARIANTS = ["a", "b", "c"] as const
+
+export type SpeakVariant = (typeof VARIANTS)[number]
 
 /** The visitor's stable notice copy variant, or undefined until assigned in the browser. */
 export const useSpeakVariant = () => {
@@ -14,11 +16,12 @@ export const useSpeakVariant = () => {
 }
 
 const getOrAssignVariant = (): SpeakVariant => {
-  const assigned = Math.random() < 0.5 ? "a" : "b"
+  const assigned = VARIANTS[Math.floor(Math.random() * VARIANTS.length)]!
 
   try {
     const stored = window.localStorage.getItem(VARIANT_KEY)
-    if (stored === "a" || stored === "b") return stored
+    const known = VARIANTS.find(variant => variant === stored)
+    if (known) return known
 
     window.localStorage.setItem(VARIANT_KEY, assigned)
   } catch {

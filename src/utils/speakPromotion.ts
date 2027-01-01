@@ -1,4 +1,4 @@
-import { SPEAK_PROMOTION_END } from "~/src/constants"
+import { SPEAK_PROMOTION_END, SPEAK_PROMOTION_URL } from "~/src/constants"
 
 const ONE_DAY_MS = 24 * 60 * 60 * 1000
 const MAX_EXPRESSION_LENGTH = 24
@@ -10,8 +10,19 @@ export interface SpeakPageState {
   expression?: string
   slug: string
   /** Notice placement, with the copy variant for the tested one */
-  slot: "middle_a" | "middle_b" | "end"
+  slot: "middle_a" | "middle_b" | "middle_c" | "end"
 }
+
+// Each tested copy has its own partner link so purchases can be told apart.
+const PARTNER_REFS: Record<SpeakPageState["slot"], string> = {
+  middle_a: "engple-a",
+  middle_b: "engple-b",
+  middle_c: "engple-c",
+  end: "engple",
+}
+
+export const getSpeakPromotionUrl = (slot: SpeakPageState["slot"] = "end") =>
+  `${SPEAK_PROMOTION_URL}&ref=${PARTNER_REFS[slot]}`
 
 export const getSpeakDeadlineLabel = (now: Date) => {
   const daysLeft = Math.ceil(

@@ -1,12 +1,15 @@
 import React, { useEffect, useRef } from "react"
 
 import { Link } from "gatsby"
-import styled from "styled-components"
+import styled, { css } from "styled-components"
 
 import { useSpeakDeadline } from "~/src/hooks/useSpeakDeadline"
 import { type SpeakVariant, useSpeakVariant } from "~/src/hooks/useSpeakVariant"
 import { trackEvent } from "~/src/utils/analytics"
-import { type SpeakPageState } from "~/src/utils/speakPromotion"
+import {
+  type SpeakPageState,
+  getSpeakPromotionUrl,
+} from "~/src/utils/speakPromotion"
 
 interface SpeakNoticeProps {
   expression?: string
@@ -52,13 +55,32 @@ const SpeakNotice: React.FC<SpeakNoticeProps> = ({
       <Label>광고 · 스픽 새해 프로모션 {deadline}</Label>
       <Heading>{copy.heading}</Heading>
       <Description>{copy.description}</Description>
-      <NoticeLink
-        to="/speak/"
-        state={state}
-        onClick={() => slot && trackEvent("speak_notice_click", { slug, slot })}
-      >
-        {copy.action}
-      </NoticeLink>
+      {slot === "middle_c" ? (
+        <DirectLink
+          href={getSpeakPromotionUrl(slot)}
+          rel="sponsored nofollow"
+          onClick={() => {
+            trackEvent("speak_notice_click", { slug, slot })
+            trackEvent("speak_outbound_click", {
+              position: "notice",
+              slug,
+              slot,
+            })
+          }}
+        >
+          {copy.action}
+        </DirectLink>
+      ) : (
+        <NoticeLink
+          to="/speak/"
+          state={state}
+          onClick={() =>
+            slot && trackEvent("speak_notice_click", { slug, slot })
+          }
+        >
+          {copy.action}
+        </NoticeLink>
+      )}
       <Disclosure>
         [본 게시물은 파트너스 활동의 일환으로 소정의 수수료를 받습니다.]
       </Disclosure>
@@ -78,6 +100,7 @@ const getSlot = (
 const getCopy = (slot?: SpeakPageState["slot"], expression?: string) => {
   if (slot === "end") return END_COPY
   if (slot === "middle_b") return PARTNER_COPY
+  if (slot === "middle_c") return DIRECT_COPY
 
   return getExpressionCopy(expression)
 }
@@ -96,6 +119,12 @@ const PARTNER_COPY = {
   description:
     "말하기 앱 스픽은 필요한 상황을 정해 AI와 영어로 대화할 수 있어요.",
   action: "스픽이 나에게 맞는지 보기",
+}
+
+// Differs from PARTNER_COPY only in where the button leads.
+const DIRECT_COPY = {
+  ...PARTNER_COPY,
+  action: "스픽 새해 프로모션 보기",
 }
 
 const END_COPY = {
@@ -140,7 +169,7 @@ const Description = styled.p`
   word-break: keep-all;
 `
 
-const NoticeLink = styled(Link)`
+const actionStyle = css`
   align-self: flex-start;
   display: inline-flex;
   align-items: center;
@@ -160,6 +189,14 @@ const NoticeLink = styled(Link)`
     transform: translateY(-1px);
     box-shadow: var(--shadow-md);
   }
+`
+
+const NoticeLink = styled(Link)`
+  ${actionStyle}
+`
+
+const DirectLink = styled.a`
+  ${actionStyle}
 `
 
 const Disclosure = styled.p`

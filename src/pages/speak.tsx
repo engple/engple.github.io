@@ -25,21 +25,6 @@ const PAGE_TITLE = "스픽에서는 어떻게 연습할까? 단점, 요금제, �
 const PAGE_DESCRIPTION =
   "스픽이 발음과 문장을 어떻게 고쳐 주는지 실제 화면으로 살펴보고, 아쉬운 점과 요금제 차이, 환불 조건까지 정리했어요."
 
-const SPEAKING_TEST = [
-  {
-    korean: "주말에 뭐 했어요?",
-    english: "What did you do over the weekend?",
-  },
-  {
-    korean: "조금만 천천히 말해 줄래요?",
-    english: "Could you speak a little more slowly?",
-  },
-  {
-    korean: "생각 좀 해보고 알려 줄게요.",
-    english: "Let me think about it and get back to you.",
-  },
-]
-
 const SpeakPage: React.FC<PageProps<object, object, SpeakPageState | null>> = ({
   location,
 }) => {
@@ -49,6 +34,8 @@ const SpeakPage: React.FC<PageProps<object, object, SpeakPageState | null>> = ({
   const [source, setSource] = useState<SpeakPageState>()
   useEffect(() => setSource(location.state ?? undefined), [location.state])
   const expression = source?.expression
+  // This notice asked the quiz already, so its readers land on the answer.
+  const isQuizReader = source?.slot === "middle_a"
 
   const trackOutbound = (position: "top" | "middle" | "bottom") =>
     trackEvent("speak_outbound_click", {
@@ -56,6 +43,23 @@ const SpeakPage: React.FC<PageProps<object, object, SpeakPageState | null>> = ({
       slug: source?.slug ?? "direct",
       slot: source?.slot ?? "direct",
     })
+
+  const renderAction = (position: "top" | "middle" | "bottom") => (
+    <>
+      <ActionLink
+        href={getSpeakPromotionUrl(source?.slot)}
+        rel="sponsored nofollow"
+        onClick={() => trackOutbound(position)}
+      >
+        스픽 새해 프로모션 보기
+      </ActionLink>
+      <ActionNote>
+        {deadline} · 눌러도 바로 결제되지 않아요
+        <br />
+        App Store 4.8점 · 평가 18만 개 (1월 1일 기준)
+      </ActionNote>
+    </>
+  )
 
   return (
     <Layout hideFloatingControls>
@@ -74,48 +78,70 @@ const SpeakPage: React.FC<PageProps<object, object, SpeakPageState | null>> = ({
 
           <Header>
             <Title>
-              {expression ? `'${expression}',` : "눈으로 익힌 영어,"}
-              <br />
-              대화할 때도 나올까요?
+              {isQuizReader ? (
+                <>
+                  정답은 to the예요.
+                  <br />
+                  바로 찾으셨나요?
+                </>
+              ) : (
+                <>
+                  {expression ? `'${expression}',` : "눈으로 익힌 영어,"}
+                  <br />
+                  대화할 때도 나올까요?
+                </>
+              )}
             </Title>
             <Lead>
-              뜻을 아는 것과 입에서 나오는 것은 달라요. 아래 세 문장을 영어로
-              말해 보세요. 한 문장에 3초씩, 꼭 소리 내서요.
+              “미국에 가 본 적 있어요?”라는 질문에 이렇게 답했어요.
+              {!isQuizReader && " 틀린 곳을 먼저 찾아보세요."}
             </Lead>
           </Header>
 
-          <div>
-            {SPEAKING_TEST.map(({ korean, english }) => (
-              <TestItem key={korean}>
-                <summary>{korean}</summary>
-                <p lang="en">{english}</p>
-              </TestItem>
-            ))}
-          </div>
-          <TestResult>
-            어려운 단어는 하나도 없어요. 그런데도 막혔다면 몰라서가 아니라 말해
-            본 적이 적어서예요. 스픽은 이 연습만 집중해서 시키는 앱이에요. 스픽
-            안내로는 <strong>20분 수업에 100문장</strong>을 말하게 됩니다.
-          </TestResult>
-          {deadline && (
-            <DesktopAction>
-              <ActionLink
-                href={getSpeakPromotionUrl(source?.slot)}
-                rel="sponsored nofollow"
-                onClick={() => trackOutbound("top")}
-              >
-                스픽 새해 프로모션 보기
-              </ActionLink>
-              <ActionNote>{deadline} · 눌러도 바로 결제되지 않아요</ActionNote>
-            </DesktopAction>
-          )}
+          <Quiz open={isQuizReader}>
+            <summary>
+              <span lang="en">Yes, I have been U.S. one time.</span>
+            </summary>
+            <Answer lang="en">
+              Yes, I have been <ins>to the</ins> U.S. one time.
+            </Answer>
+            <p>
+              가 본 곳을 말할 때는 been 뒤에 to를 쓰고, 미국은 the U.S.라고
+              해요. 한 번이라면 one time보다 once가 더 자연스럽습니다.
+            </p>
+          </Quiz>
+          <QuizResult>
+            글로 보면 금방 찾을 수 있어요. 하지만 말하는 중에는 틀려도 알아채기
+            어렵고, 뜻이 통하면 상대도 굳이 고쳐 주지 않아요.
+          </QuizResult>
+
+          <Section>
+            <SectionTitle>틀린 이유까지 바로 알려 줘요</SectionTitle>
+            <Paragraph>
+              AI와 대화하다가 방금 그 문장을 말한 장면이에요. 틀린 문장을 고쳐
+              주고, been 뒤에 to가 왜 필요한지 한국어로 설명합니다.
+            </Paragraph>
+            <FeatureClip
+              src={freeTalkClip as string}
+              poster={freeTalkPoster as string}
+              width={600}
+              height={600}
+              label="AI와 대화하다가 틀린 문장을 고치고, been 뒤에 to가 필요한 이유를 한국어로 설명하는 스픽 프리톡 화면"
+            />
+            <ClipNote>
+              ‘내가 자기소개를 해야 하는 상황’처럼 연습할 상황을 한국어로 적어
+              두고 대화할 수 있어요. 할 말이 안 떠오르면 힌트도 볼 수 있습니다.
+            </ClipNote>
+          </Section>
+          {deadline && <DesktopAction>{renderAction("top")}</DesktopAction>}
 
           <Section>
             <SectionTitle>설명은 짧게 듣고, 바로 말해요</SectionTitle>
             <Paragraph>
               강사가 <Phrase>over the holidays</Phrase>의 over가 기간을 뜻한다고
               알려 주면, 곧바로 그 문장을 말할 차례가 와요. 맞게 말하면 문장이
-              초록색으로 바뀝니다.
+              초록색으로 바뀝니다. 스픽 안내로는{" "}
+              <strong>20분 수업에 100문장</strong>을 말하게 돼요.
             </Paragraph>
             <FeatureClip
               src={lessonClip as string}
@@ -142,42 +168,7 @@ const SpeakPage: React.FC<PageProps<object, object, SpeakPageState | null>> = ({
               label="latte 발음에서 틀린 부분을 빨간색으로 표시하고, 고쳐 말하면 초록색으로 바뀌는 스픽 발음 교정 화면"
             />
           </Section>
-
-          <Section>
-            <SectionTitle>대화하다 틀린 문장은 이유까지 알려 줘요</SectionTitle>
-            <Paragraph>
-              프리톡에서는 ‘내가 자기소개를 해야 하는 상황’처럼 한국어로 상황을
-              적고 AI와 대화해요. 할 말이 안 떠오르면 힌트를 볼 수 있고, 틀리게
-              말하면 이렇게 고쳐 줍니다.
-            </Paragraph>
-            <Correction>
-              <p lang="en">
-                <del>Yes, I have been U.S. one time.</del>
-              </p>
-              <p lang="en">
-                Yes, I have been <ins>to the</ins> U.S. one time.
-              </p>
-            </Correction>
-            <FeatureClip
-              src={freeTalkClip as string}
-              poster={freeTalkPoster as string}
-              width={600}
-              height={600}
-              label="AI와 대화하다가 틀린 문장을 고치고, been 뒤에 to가 필요한 이유를 한국어로 설명하는 스픽 프리톡 화면"
-            />
-          </Section>
-          {deadline && (
-            <DesktopAction>
-              <ActionLink
-                href={getSpeakPromotionUrl(source?.slot)}
-                rel="sponsored nofollow"
-                onClick={() => trackOutbound("middle")}
-              >
-                스픽 새해 프로모션 보기
-              </ActionLink>
-              <ActionNote>{deadline} · 눌러도 바로 결제되지 않아요</ActionNote>
-            </DesktopAction>
-          )}
+          {deadline && <DesktopAction>{renderAction("middle")}</DesktopAction>}
 
           <Section>
             <SectionTitle>문법책 대신 쓰기에는 부족해요</SectionTitle>
@@ -255,18 +246,7 @@ const SpeakPage: React.FC<PageProps<object, object, SpeakPageState | null>> = ({
                   영어 공부를 스픽과 함께해 보세요.
                 </Paragraph>
               </Section>
-              <BottomAction>
-                <ActionLink
-                  href={getSpeakPromotionUrl(source?.slot)}
-                  rel="sponsored nofollow"
-                  onClick={() => trackOutbound("bottom")}
-                >
-                  스픽 새해 프로모션 보기
-                </ActionLink>
-                <ActionNote>
-                  {deadline} · 눌러도 바로 결제되지 않아요
-                </ActionNote>
-              </BottomAction>
+              <BottomAction>{renderAction("bottom")}</BottomAction>
             </>
           ) : (
             <Section>
@@ -331,23 +311,21 @@ const Lead = styled.p`
   line-height: 1.7;
 `
 
-const TestItem = styled.details`
-  border-top: 1px solid var(--color-divider);
-
-  &:last-child {
-    border-bottom: 1px solid var(--color-divider);
-  }
+const Quiz = styled.details`
+  padding: var(--padding-md);
+  border: 1px solid var(--color-divider);
+  border-left: 4px solid var(--color-accent);
+  border-radius: var(--border-radius-md);
+  background-color: var(--color-card);
+  color: var(--color-text-2);
+  line-height: 1.7;
 
   summary {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    padding: var(--padding-sm) 0;
     color: var(--color-text);
-    font-size: var(--text-md);
-    font-weight: var(--font-weight-semi-bold);
+    font-size: var(--text-title);
+    font-weight: var(--font-weight-bold);
     line-height: 1.5;
+    list-style: none;
     cursor: pointer;
 
     &::-webkit-details-marker {
@@ -355,23 +333,34 @@ const TestItem = styled.details`
     }
 
     &::after {
-      content: "영어로 보기";
-      flex-shrink: 0;
+      content: "정답 보기";
+      display: block;
+      margin-top: var(--padding-xs);
       color: var(--color-primary);
-      font-size: 0.875rem;
+      font-size: var(--text-base);
     }
   }
 
-  &[open] summary::after {
-    content: "접기";
-  }
+  &[open] summary {
+    color: var(--color-text-3);
+    text-decoration: line-through;
 
-  p {
-    padding-bottom: var(--padding-sm);
-    color: var(--color-primary-strong);
-    font-size: var(--text-md);
-    font-weight: var(--font-weight-bold);
-    line-height: 1.5;
+    &::after {
+      content: none;
+    }
+  }
+`
+
+const Answer = styled.p`
+  margin: var(--padding-xs) 0 var(--padding-sm);
+  color: var(--color-text);
+  font-size: var(--text-title);
+  font-weight: var(--font-weight-bold);
+  line-height: 1.5;
+
+  ins {
+    background-color: var(--color-accent-soft);
+    text-decoration: none;
   }
 `
 
@@ -382,7 +371,7 @@ const Paragraph = styled.p`
   line-height: 1.8;
 `
 
-const TestResult = styled(Paragraph)`
+const QuizResult = styled(Paragraph)`
   margin-top: var(--sizing-md);
 `
 
@@ -391,23 +380,8 @@ const Phrase = styled.span.attrs({ lang: "en" })`
   font-weight: var(--font-weight-semi-bold);
 `
 
-const Correction = styled.div`
-  margin-bottom: var(--sizing-md);
-  padding-left: var(--padding-sm);
-  border-left: 3px solid var(--color-accent);
-  color: var(--color-text);
-  font-size: var(--text-md);
-  line-height: 1.8;
-
-  del {
-    color: var(--color-text-3);
-  }
-
-  ins {
-    background-color: var(--color-accent-soft);
-    font-weight: var(--font-weight-bold);
-    text-decoration: none;
-  }
+const ClipNote = styled(Paragraph)`
+  margin-top: var(--sizing-base);
 `
 
 const PlanTable = styled.table`
@@ -485,6 +459,7 @@ const ActionNote = styled.p`
   color: var(--color-text-3);
   font-size: 0.8125rem;
   text-align: center;
+  line-height: 1.5;
 `
 
 const DesktopAction = styled.div`

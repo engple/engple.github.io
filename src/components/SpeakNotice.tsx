@@ -98,32 +98,28 @@ const getSlot = (
 
 const getCopy = (slot: SpeakPageState["slot"], expression?: string) => {
   if (slot === "end") return END_COPY
-  if (slot === "middle_b") return PARTNER_COPY
-  if (slot === "middle_c") return DIRECT_COPY
+  if (slot === "middle_a") return QUIZ_COPY
 
-  return getExpressionCopy(expression)
+  // B and C differ only in where the button leads.
+  return {
+    heading: expression
+      ? `'${expression}' 써서 말해 볼 상대가 없다면?`
+      : "배운 표현을 써 볼 상대가 없다면?",
+    description:
+      "스픽에서는 AI와 영어로 대화해요. 틀리게 말하면 그 자리에서 이유까지 알려 줍니다.",
+    action:
+      slot === "middle_c"
+        ? "스픽 새해 프로모션 보기"
+        : "AI가 고쳐 주는 장면 보기",
+  }
 }
 
-const getExpressionCopy = (expression?: string) => ({
-  heading: expression
-    ? `'${expression}' 넣어서 한 문장, 바로 말할 수 있나요?`
-    : "방금 본 표현으로 한 문장, 바로 말할 수 있나요?",
+// The /speak/ page opens with the answer.
+const QUIZ_COPY = {
+  heading: <span lang="en">Yes, I have been U.S. one time.</span>,
   description:
-    "뜻을 알아도 소리 내어 말해 본 적이 없으면 대화할 때 잘 안 나와요.",
-  action: "10초 말하기 테스트 해보기",
-})
-
-const PARTNER_COPY = {
-  heading: "영어로 말할 상대가 없다면, AI와 연습해 보세요",
-  description:
-    "스픽에서는 자기소개처럼 필요한 상황을 정해 두고 AI와 영어로 대화할 수 있어요.",
-  action: "스픽 연습 화면 보기",
-}
-
-// Differs from PARTNER_COPY only in where the button leads.
-const DIRECT_COPY = {
-  ...PARTNER_COPY,
-  action: "스픽 새해 프로모션 보기",
+    "“미국에 가 본 적 있어요?”라는 질문에 이렇게 답했어요. 뜻은 통하지만 틀린 곳이 있는데, 어디일까요?",
+  action: "정답 보기",
 }
 
 const END_COPY = {

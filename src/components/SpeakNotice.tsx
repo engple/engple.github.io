@@ -25,8 +25,8 @@ const SpeakNotice: React.FC<SpeakNoticeProps> = ({
   const deadline = useSpeakDeadline()
   const variant = useSpeakVariant()
   const panelRef = useRef<HTMLElement>(null)
-  const isVisible = Boolean(deadline)
-  const slot = getSlot(placement, variant)
+  // The variant exists only in the browser, so the static HTML of posts never contains this ad.
+  const slot = deadline && variant && getSlot(placement, variant)
 
   useEffect(() => {
     if (!panelRef.current || !slot) return
@@ -43,15 +43,15 @@ const SpeakNotice: React.FC<SpeakNoticeProps> = ({
     observer.observe(panelRef.current)
 
     return () => observer.disconnect()
-  }, [isVisible, slug, slot])
+  }, [slug, slot])
 
-  if (!deadline) return
+  if (!slot) return
 
-  const state: SpeakPageState | undefined = slot && { expression, slug, slot }
+  const state: SpeakPageState = { expression, slug, slot }
   const copy = getCopy(slot, expression)
 
   return (
-    <Panel ref={panelRef} aria-label="스픽 광고">
+    <Panel ref={panelRef} aria-label="스픽 광고" data-nosnippet>
       <Label>광고 · 스픽 새해 프로모션 {deadline}</Label>
       <Heading>{copy.heading}</Heading>
       <Description>{copy.description}</Description>
@@ -74,9 +74,7 @@ const SpeakNotice: React.FC<SpeakNoticeProps> = ({
         <NoticeLink
           to="/speak/"
           state={state}
-          onClick={() =>
-            slot && trackEvent("speak_notice_click", { slug, slot })
-          }
+          onClick={() => trackEvent("speak_notice_click", { slug, slot })}
         >
           {copy.action}
         </NoticeLink>
@@ -93,14 +91,10 @@ const SpeakNotice: React.FC<SpeakNoticeProps> = ({
 
 const getSlot = (
   placement: SpeakNoticeProps["placement"],
-  variant?: SpeakVariant,
-): SpeakPageState["slot"] | undefined => {
-  if (placement === "end") return "end"
+  variant: SpeakVariant,
+): SpeakPageState["slot"] => (placement === "end" ? "end" : `middle_${variant}`)
 
-  return variant && `middle_${variant}`
-}
-
-const getCopy = (slot?: SpeakPageState["slot"], expression?: string) => {
+const getCopy = (slot: SpeakPageState["slot"], expression?: string) => {
   if (slot === "end") return END_COPY
   if (slot === "middle_b") return PARTNER_COPY
   if (slot === "middle_c") return DIRECT_COPY

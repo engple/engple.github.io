@@ -334,8 +334,9 @@ const BlogPost: React.FC<PageProps<DataProps, PageContext>> = ({
                     extraClassName="lg-only-ads"
                   />
                 </LeftAd>
-                <CenterWrapper>
+                <CenterWrapper as="article">
                   <Markdown
+                    as="div"
                     dangerouslySetInnerHTML={{ __html: studyHtml }}
                     rhythm={rhythm}
                     $hideLeadVisualOnDesktop={hideLeadVisualOnDesktop}
@@ -348,6 +349,7 @@ const BlogPost: React.FC<PageProps<DataProps, PageContext>> = ({
                         expression={promotionExpression}
                       />
                       <Markdown
+                        as="div"
                         dangerouslySetInnerHTML={{ __html: practiceHtml }}
                         rhythm={rhythm}
                         $hideLeadVisualOnDesktop={false}

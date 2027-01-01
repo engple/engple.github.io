@@ -81,9 +81,12 @@ const SpeakNotice: React.FC<SpeakNoticeProps> = ({
           {copy.action}
         </NoticeLink>
       )}
-      <Disclosure>
-        [본 게시물은 파트너스 활동의 일환으로 소정의 수수료를 받습니다.]
-      </Disclosure>
+      {/* The /speak/ page carries this line for the other slots. */}
+      {slot === "middle_c" && (
+        <Disclosure>
+          [본 게시물은 파트너스 활동의 일환으로 소정의 수수료를 받습니다.]
+        </Disclosure>
+      )}
     </Panel>
   )
 }
@@ -110,15 +113,15 @@ const getExpressionCopy = (expression?: string) => ({
     ? `'${expression}' 넣어서 한 문장, 바로 말할 수 있나요?`
     : "방금 본 표현으로 한 문장, 바로 말할 수 있나요?",
   description:
-    "읽을 땐 쉬운데 말하려면 막힌다면, 소리 내어 말해본 횟수가 부족한 거예요.",
+    "뜻을 알아도 소리 내어 말해 본 적이 없으면 대화할 때 잘 안 나와요.",
   action: "10초 말하기 테스트 해보기",
 })
 
 const PARTNER_COPY = {
   heading: "영어로 말할 상대가 없다면, AI와 연습해 보세요",
   description:
-    "말하기 앱 스픽은 필요한 상황을 정해 AI와 영어로 대화할 수 있어요.",
-  action: "스픽이 나에게 맞는지 보기",
+    "스픽에서는 자기소개처럼 필요한 상황을 정해 두고 AI와 영어로 대화할 수 있어요.",
+  action: "스픽 연습 화면 보기",
 }
 
 // Differs from PARTNER_COPY only in where the button leads.
@@ -128,10 +131,10 @@ const DIRECT_COPY = {
 }
 
 const END_COPY = {
-  heading: "영어, 아는데 입에서 안 나온다면",
+  heading: "눈으로 익힌 표현, 이제 말해 볼까요?",
   description:
-    "말하기 앱 스픽의 장단점과 환불 조건을 정리했어요. 나에게 맞는지 먼저 확인해 보세요.",
-  action: "나에게 맞는지 확인하기",
+    "말하기 앱 스픽이 발음과 문장을 어떻게 고쳐 주는지, 실제 화면과 함께 정리했어요.",
+  action: "스픽 살펴보기",
 }
 
 const Panel = styled.aside`

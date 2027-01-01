@@ -3,6 +3,7 @@ import React, { useEffect, useState } from "react"
 import { Link, type PageProps } from "gatsby"
 import styled from "styled-components"
 
+import FeatureClip from "~/src/components/FeatureClip"
 import SEO from "~/src/components/seo"
 import useSiteMetadata from "~/src/hooks/useSiteMetadata"
 import { useSpeakDeadline } from "~/src/hooks/useSpeakDeadline"
@@ -13,13 +14,16 @@ import {
   getSpeakPromotionUrl,
 } from "~/src/utils/speakPromotion"
 
-import freeTalkImage from "../images/speak/free-talk.webp"
-import lessonImage from "../images/speak/lesson.webp"
-import smartReviewImage from "../images/speak/smart-review.webp"
+import freeTalkClip from "../images/speak/free-talk.mp4"
+import freeTalkPoster from "../images/speak/free-talk.webp"
+import lessonClip from "../images/speak/lesson.mp4"
+import lessonPoster from "../images/speak/lesson.webp"
+import pronunciationClip from "../images/speak/pronunciation.mp4"
+import pronunciationPoster from "../images/speak/pronunciation.webp"
 
-const PAGE_TITLE = "스픽 시작 전 확인할 것 - 장단점, 프리미엄 차이, 환불"
+const PAGE_TITLE = "스픽에서는 어떻게 연습할까? 단점, 요금제, 환불까지"
 const PAGE_DESCRIPTION =
-  "아는 영어가 입에서 안 나온다면 확인해 보세요. 스픽이 맞는 사람과 안 맞는 사람, 요금제 차이와 환불 조건을 정리했어요."
+  "스픽이 발음과 문장을 어떻게 고쳐 주는지 실제 화면으로 살펴보고, 아쉬운 점과 요금제 차이, 환불 조건까지 정리했어요."
 
 const SPEAKING_TEST = [
   {
@@ -33,36 +37,6 @@ const SPEAKING_TEST = [
   {
     korean: "생각 좀 해보고 알려 줄게요.",
     english: "Let me think about it and get back to you.",
-  },
-]
-
-const STATS = [
-  { value: "100문장", label: "20분 동안 말하는 양" },
-  { value: "80%", label: "수업 중 직접 말하는 시간" },
-  { value: "4.8점", label: "App Store 평가 18만 개" },
-]
-
-const FEATURES = [
-  {
-    name: "정규 수업: 표현을 배우고 바로 말해요",
-    description:
-      "짧은 강의로 표현을 익힌 뒤, 그 표현이 들어간 문장을 이어서 소리 내어 말해요. 수준과 관심사에 맞춰 수업을 고를 수 있어요.",
-    image: lessonImage as string,
-    alt: "영어 문장을 소리 내어 말하면 맞게 말한 단어가 초록색으로 표시되는 스픽 말하기 연습 화면",
-  },
-  {
-    name: "프리톡: 내가 쓸 상황을 정해 대화해요",
-    description:
-      "카페 주문, 회의, 면접처럼 필요한 상황을 직접 정하고 AI와 대화해요. 말이 막히면 힌트도 볼 수 있어요. 사람 앞이 아니라서 틀려도 부담이 덜해요.",
-    image: freeTalkImage as string,
-    alt: "AI가 이름을 묻고, 대답할 문장을 힌트로 보여주는 스픽 대화 화면",
-  },
-  {
-    name: "스마트 복습: 막혔던 표현을 다시 말해요",
-    description:
-      "한 번 배우고 잊어버리지 않도록, 막혔던 표현을 골라 다시 연습하게 해줘요.",
-    image: smartReviewImage as string,
-    alt: "배운 문장을 다시 말하며 복습하는 스픽 화면",
   },
 ]
 
@@ -100,27 +74,29 @@ const SpeakPage: React.FC<PageProps<object, object, SpeakPageState | null>> = ({
 
           <Header>
             <Title>
-              {expression ? `'${expression}', ` : "아는 영어인데, "}
-              <br />왜 말하려면 안 나올까요?
+              {expression ? `'${expression}',` : "눈으로 익힌 영어,"}
+              <br />
+              대화할 때도 나올까요?
             </Title>
             <Lead>
-              아래 문장을 <strong>3초 안에 영어로 소리 내어</strong> 말해
-              보세요. 말한 다음에 눌러서 확인하면 돼요.
+              뜻을 아는 것과 입에서 나오는 것은 달라요. 아래 세 문장을 영어로
+              말해 보세요. 한 문장에 3초씩, 꼭 소리 내서요.
             </Lead>
           </Header>
 
-          <TestList>
+          <div>
             {SPEAKING_TEST.map(({ korean, english }) => (
               <TestItem key={korean}>
                 <summary>{korean}</summary>
                 <p lang="en">{english}</p>
               </TestItem>
             ))}
-          </TestList>
-          <Paragraph>
-            답을 보면 다 아는 단어인데 바로 안 나왔나요? 그렇다면 단어를 더
-            외우기보다 <strong>입으로 말해본 횟수</strong>를 늘릴 때예요.
-          </Paragraph>
+          </div>
+          <TestResult>
+            어려운 단어는 하나도 없어요. 그런데도 막혔다면 몰라서가 아니라 말해
+            본 적이 적어서예요. 스픽은 이 연습만 집중해서 시키는 앱이에요. 스픽
+            안내로는 <strong>20분 수업에 100문장</strong>을 말하게 됩니다.
+          </TestResult>
           {deadline && (
             <TopAction>
               <ActionLink
@@ -135,132 +111,136 @@ const SpeakPage: React.FC<PageProps<object, object, SpeakPageState | null>> = ({
           )}
 
           <Section>
-            <SectionTitle>스픽은 말하는 양을 늘려주는 앱이에요</SectionTitle>
+            <SectionTitle>설명은 짧게 듣고, 바로 말해요</SectionTitle>
             <Paragraph>
-              강의를 듣고 끝내는 대신, 배운 표현을 그 자리에서 소리 내어 말해요.
+              강사가 <Phrase>over the holidays</Phrase>의 over가 기간을 뜻한다고
+              알려 주면, 곧바로 그 문장을 말할 차례가 와요. 맞게 말하면 문장이
+              초록색으로 바뀝니다.
             </Paragraph>
-            <Stats>
-              {STATS.map(({ value, label }) => (
-                <li key={label}>
-                  <strong>{value}</strong>
-                  {label}
-                </li>
-              ))}
-            </Stats>
-            <StatsNote>
-              스픽 홈페이지·App Store 한국 기준, 2027년 1월 1일 확인
-            </StatsNote>
-            {FEATURES.map(({ name, description, image, alt }) => (
-              <FeatureItem key={name}>
-                <FeatureName>{name}</FeatureName>
-                <Paragraph>{description}</Paragraph>
-                <Screenshot>
-                  <img
-                    src={image}
-                    alt={alt}
-                    width={640}
-                    height={640}
-                    loading="lazy"
-                  />
-                  <figcaption>화면 출처: 스픽 홈페이지</figcaption>
-                </Screenshot>
-              </FeatureItem>
-            ))}
+            <FeatureClip
+              src={lessonClip as string}
+              poster={lessonPoster as string}
+              width={600}
+              height={534}
+              label="강사의 설명을 들은 뒤 Did you do anything exciting over the holidays?를 소리 내어 말하는 스픽 수업 화면"
+            />
           </Section>
 
           <Section>
-            <SectionTitle>이런 분이라면 잘 맞아요</SectionTitle>
-            <List>
-              <li>시험 영어는 했는데 말은 안 나오는 분</li>
-              <li>사람과 바로 영어로 대화하기는 부담스러운 분</li>
-              <li>하루 10분이라도 집에서 말하기 연습을 하고 싶은 분</li>
-            </List>
+            <SectionTitle>latte에서 t만 틀려도 짚어 줘요</SectionTitle>
             <Paragraph>
-              <strong>이런 분에게는 안 맞을 수 있어요.</strong> 사용 후기에서
-              아쉽다고 한 점을 모았어요.
+              영상에서는 latte를 ‘laa·dai’로 잘못 발음했어요. 그러자 스픽이 틀린
+              부분을 빨간색으로 보여 주고, t는 ‘ㅌ’과 비슷하지만 혀에 힘을 더
+              줘야 한다고 알려 줍니다. tea, might, stay로 같은 소리를 들어 본 뒤
+              다시 말해 볼 수도 있어요.
             </Paragraph>
-            <List>
-              <li>문법을 원리부터 자세히 배우고 싶은 분</li>
-              <li>비슷한 문장을 반복하는 연습이 금방 지루해지는 분</li>
-              <li>소리 내어 말할 장소나 시간이 없는 분</li>
-            </List>
+            <FeatureClip
+              src={pronunciationClip as string}
+              poster={pronunciationPoster as string}
+              width={600}
+              height={534}
+              label="latte 발음에서 틀린 부분을 빨간색으로 표시하고, 고쳐 말하면 초록색으로 바뀌는 스픽 발음 교정 화면"
+            />
           </Section>
 
           <Section>
-            <SectionTitle>걱정된다면 첫 7일 안에 판단하세요</SectionTitle>
+            <SectionTitle>대화하다 틀린 문장은 이유까지 알려 줘요</SectionTitle>
             <Paragraph>
-              1년 이용권을 사고 몇 번 못 쓸까 봐 망설여진다면 이렇게 해보세요.
-              스픽 웹사이트에서 결제하면{" "}
-              <strong>7일째 되는 날까지 신청할 때 전액 환불</strong>받을 수
-              있어요.
+              프리톡에서는 ‘내가 자기소개를 해야 하는 상황’처럼 한국어로 상황을
+              적고 AI와 대화해요. 할 말이 안 떠오르면 힌트를 볼 수 있고, 틀리게
+              말하면 이렇게 고쳐 줍니다.
             </Paragraph>
-            <Steps>
-              <li>
-                <strong>1일 차</strong> 수준에 맞는 수업 하나를 끝까지 말해요.
-              </li>
-              <li>
-                <strong>2~5일 차</strong> 프리톡에서 실제로 쓸 상황을 정해 하루
-                10분씩 대화해요.
-              </li>
-              <li>
-                <strong>6일 차</strong> 나흘 이상 켰는지 확인해요. 아니라면 7일
-                차가 지나기 전에 환불을 신청하세요.
-              </li>
-            </Steps>
+            <Correction>
+              <p lang="en">
+                <del>Yes, I have been U.S. one time.</del>
+              </p>
+              <p lang="en">
+                Yes, I have been <ins>to the</ins> U.S. one time.
+              </p>
+            </Correction>
+            <FeatureClip
+              src={freeTalkClip as string}
+              poster={freeTalkPoster as string}
+              width={600}
+              height={600}
+              label="AI와 대화하다가 틀린 문장을 고치고, been 뒤에 to가 필요한 이유를 한국어로 설명하는 스픽 프리톡 화면"
+            />
           </Section>
 
           <Section>
-            <SectionTitle>결제 전에 많이 묻는 질문</SectionTitle>
-            <Faq>
-              <summary>프리미엄과 프리미엄 플러스, 뭐가 달라요?</summary>
-              <p>
-                전체 수업과 롤플레이, 스마트 복습은 둘 다 쓸 수 있어요. 맞춤
-                레슨은 프리미엄이 하루 3개까지, 플러스는 무제한이에요. 개인 맞춤
-                학습 계획과 자주 하는 실수로 만든 수업은 플러스에만 있어요. 정규
-                수업 위주로 쓴다면 프리미엄부터 살펴보세요. 이용권과 금액은
-                스픽에 가입한 뒤 결제 전에 확인하세요.
-              </p>
-            </Faq>
-            <Faq>
-              <summary>영어를 거의 못해도 쓸 수 있어요?</summary>
-              <p>
-                네. 수준에 맞춰 수업을 고를 수 있어요. 처음에는 프리톡보다 정규
-                수업으로 말할 문장을 익히는 편이 쉬워요.
-              </p>
-            </Faq>
-            <Faq>
-              <summary>7일이 지나면 환불이 안 되나요?</summary>
-              <p>
-                이용한 금액과 위약금을 뺀 부분 환불만 가능하고, 돌려받을 금액이
-                없을 수도 있어요. App Store에서 결제하면 환불도 Apple에 신청해야
-                해요.{" "}
-                <a
-                  href="https://help.speak.com/ko/articles/5358679"
-                  target="_blank"
-                  rel="noopener noreferrer nofollow"
-                >
-                  스픽 환불 정책
-                </a>
-              </p>
-            </Faq>
-            <Faq>
-              <summary>1년 뒤에 자동으로 결제되나요?</summary>
-              <p>
-                네, 구독은 만료일에 자동으로 갱신돼요. 계속 쓸 생각이 없다면
-                만료일 전에 구독을 취소하세요. 취소해도 만료일까지는 쓸 수
-                있어요.
-              </p>
-            </Faq>
+            <SectionTitle>문법책 대신 쓰기에는 부족해요</SectionTitle>
+            <Paragraph>
+              스픽을 써 본 영어 강사는 동명사나 관계부사 같은 문법을 깊게 다루지
+              않는 점을 단점으로 꼽았어요. 문법을 처음부터 정리하고 싶다면
+              문법책이 나아요.
+            </Paragraph>
+            <Paragraph>
+              1년 동안 쓴 사람은 주제마다 5분쯤 되는 강의 영상이 있어서, 짧은
+              영상도 보기 싫은 사람에게는 권하지 않는다고 했어요. 소리를 내기
+              어려운 지하철에서만 공부할 수 있다면 스픽의 장점을 살리기도
+              어렵습니다.
+            </Paragraph>
+          </Section>
+
+          <Section>
+            <SectionTitle>결제하기 전에 확인하세요</SectionTitle>
+            <PlanTable>
+              <thead>
+                <tr>
+                  <th scope="col">요금제</th>
+                  <th scope="col">프리미엄</th>
+                  <th scope="col">프리미엄 플러스</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">전체 수업, 롤플레이, 스마트 복습</th>
+                  <td>가능</td>
+                  <td>가능</td>
+                </tr>
+                <tr>
+                  <th scope="row">맞춤 레슨</th>
+                  <td>하루 3개</td>
+                  <td>무제한</td>
+                </tr>
+                <tr>
+                  <th scope="row">내 실수로 만든 수업, 맞춤 학습 계획</th>
+                  <td>없음</td>
+                  <td>가능</td>
+                </tr>
+              </tbody>
+            </PlanTable>
+            <Paragraph>
+              수업을 따라가며 말하는 연습이 목적이라면 프리미엄으로도 충분해요.
+            </Paragraph>
+            <Paragraph>
+              <strong>환불</strong> 스픽 웹사이트에서 결제했다면 7일째 되는
+              날까지 전액 환불받을 수 있어요. 그 뒤에는 이용한 금액과 위약금을
+              빼기 때문에 돌려받을 돈이 없을 수도 있습니다. 결제한 첫 주에 몇
+              번이나 켰는지 보고 결정하세요. App Store에서 결제했다면 Apple에
+              신청해야 해요.{" "}
+              <TextLink
+                href="https://help.speak.com/ko/articles/5358679"
+                target="_blank"
+                rel="noopener noreferrer nofollow"
+              >
+                스픽 환불 정책
+              </TextLink>
+            </Paragraph>
+            <Paragraph>
+              <strong>자동 결제</strong> 이용 기간이 끝나면 구독이 자동으로
+              갱신돼요. 미리 취소해 두어도 만료일까지는 그대로 쓸 수 있습니다.
+            </Paragraph>
           </Section>
 
           {deadline ? (
             <>
               <Section>
-                <SectionTitle>올해는 영어로 말해보고 싶다면</SectionTitle>
+                <SectionTitle>올해는 소리 내어 시작해 보세요</SectionTitle>
                 <Paragraph>
-                  딱 1월 13일까지만 진행되는 신년 프로모션이에요. 이 페이지의
-                  버튼으로 시작하면 해당 기간 동안 가장 저렴한 가격으로 시작할
-                  수 있어요. 새해맞이 영어 공부는 스픽과 함께해 보세요.
+                  스픽 새해 프로모션은 딱 1월 13일까지예요. 이 페이지의 버튼으로
+                  시작하면 이 기간에 가장 저렴한 가격으로 쓸 수 있어요. 새해맞이
+                  영어 공부를 스픽과 함께해 보세요.
                 </Paragraph>
               </Section>
               <BottomAction>
@@ -278,7 +258,7 @@ const SpeakPage: React.FC<PageProps<object, object, SpeakPageState | null>> = ({
             </>
           ) : (
             <Section>
-              <SectionTitle>스픽 새해 프로모션은 종료되었어요</SectionTitle>
+              <SectionTitle>스픽 새해 프로모션이 끝났어요</SectionTitle>
               <Link to="/">잉플에서 영어 표현 보기</Link>
             </Section>
           )}
@@ -339,13 +319,11 @@ const Lead = styled.p`
   line-height: 1.7;
 `
 
-const Disclosable = styled.details`
-  border: 1px solid var(--color-divider);
-  border-radius: var(--border-radius-md);
-  background-color: var(--color-card);
+const TestItem = styled.details`
+  border-top: 1px solid var(--color-divider);
 
-  & + & {
-    margin-top: 10px;
+  &:last-child {
+    border-bottom: 1px solid var(--color-divider);
   }
 
   summary {
@@ -353,9 +331,9 @@ const Disclosable = styled.details`
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    padding: var(--padding-sm) var(--padding-md);
+    padding: var(--padding-sm) 0;
     color: var(--color-text);
-    font-size: var(--text-base);
+    font-size: var(--text-md);
     font-weight: var(--font-weight-semi-bold);
     line-height: 1.5;
     cursor: pointer;
@@ -365,46 +343,25 @@ const Disclosable = styled.details`
     }
 
     &::after {
-      content: "+";
+      content: "영어로 보기";
       flex-shrink: 0;
       color: var(--color-primary);
+      font-size: 0.875rem;
     }
   }
 
   &[open] summary::after {
-    content: "−";
+    content: "접기";
   }
 
   p {
-    padding: 0 var(--padding-md) var(--padding-sm);
-    color: var(--color-text-2);
-    line-height: 1.7;
-  }
-
-  a {
-    color: var(--color-primary);
-    text-decoration: underline;
-  }
-`
-
-const TestList = styled.div`
-  margin-bottom: var(--sizing-md);
-`
-
-const TestItem = styled(Disclosable)`
-  &:not([open]) summary::after {
-    content: "정답 보기";
-    font-size: 0.875rem;
-  }
-
-  p {
+    padding-bottom: var(--padding-sm);
     color: var(--color-primary-strong);
     font-size: var(--text-md);
     font-weight: var(--font-weight-bold);
+    line-height: 1.5;
   }
 `
-
-const Faq = styled(Disclosable)``
 
 const Paragraph = styled.p`
   margin-bottom: var(--sizing-base);
@@ -413,10 +370,72 @@ const Paragraph = styled.p`
   line-height: 1.8;
 `
 
+const TestResult = styled(Paragraph)`
+  margin-top: var(--sizing-md);
+`
+
+const Phrase = styled.span.attrs({ lang: "en" })`
+  color: var(--color-primary-strong);
+  font-weight: var(--font-weight-semi-bold);
+`
+
+const Correction = styled.div`
+  margin-bottom: var(--sizing-md);
+  padding-left: var(--padding-sm);
+  border-left: 3px solid var(--color-accent);
+  color: var(--color-text);
+  font-size: var(--text-md);
+  line-height: 1.8;
+
+  del {
+    color: var(--color-text-3);
+  }
+
+  ins {
+    background-color: var(--color-accent-soft);
+    font-weight: var(--font-weight-bold);
+    text-decoration: none;
+  }
+`
+
+const PlanTable = styled.table`
+  width: 100%;
+  margin-bottom: var(--sizing-base);
+  border-collapse: collapse;
+  color: var(--color-text-2);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+
+  th,
+  td {
+    padding: 12px 8px;
+    border-bottom: 1px solid var(--color-divider);
+    text-align: left;
+    vertical-align: top;
+  }
+
+  th:first-child {
+    width: 44%;
+    padding-left: 0;
+  }
+
+  thead th {
+    color: var(--color-text);
+    font-weight: var(--font-weight-bold);
+  }
+
+  tbody th {
+    font-weight: normal;
+  }
+`
+
+const TextLink = styled.a`
+  color: var(--color-primary);
+  text-decoration: underline;
+`
+
 const Section = styled.section`
-  margin-top: var(--sizing-lg);
-  padding-top: var(--sizing-lg);
-  border-top: 1px solid var(--color-divider);
+  margin-top: var(--sizing-xl);
 `
 
 const SectionTitle = styled.h2`
@@ -425,83 +444,6 @@ const SectionTitle = styled.h2`
   font-size: var(--text-lg);
   font-weight: var(--font-weight-bold);
   line-height: 1.4;
-`
-
-const Stats = styled.ul`
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 10px;
-
-  li {
-    padding: var(--padding-sm) 8px;
-    border-radius: var(--border-radius-md);
-    background-color: var(--color-primary-soft);
-    color: var(--color-text-2);
-    font-size: 0.8125rem;
-    line-height: 1.5;
-    text-align: center;
-  }
-
-  strong {
-    display: block;
-    margin-bottom: 4px;
-    color: var(--color-primary-strong);
-    font-size: var(--text-title);
-  }
-`
-
-const StatsNote = styled.p`
-  margin-top: var(--sizing-sm);
-  color: var(--color-text-3);
-  font-size: var(--text-sm);
-`
-
-const FeatureItem = styled.div`
-  margin-top: var(--sizing-lg);
-`
-
-const FeatureName = styled.h3`
-  margin-bottom: var(--sizing-sm);
-  color: var(--color-text);
-  font-size: var(--text-md);
-  font-weight: var(--font-weight-bold);
-  line-height: 1.5;
-`
-
-const Screenshot = styled.figure`
-  max-width: 480px;
-  margin: 0 auto;
-
-  img {
-    display: block;
-    width: 100%;
-    height: auto;
-    border: 1px solid var(--color-divider);
-    border-radius: var(--border-radius-md);
-  }
-
-  figcaption {
-    margin-top: var(--sizing-sm);
-    color: var(--color-text-3);
-    font-size: var(--text-sm);
-    text-align: center;
-  }
-`
-
-const List = styled.ul`
-  margin-bottom: var(--sizing-base);
-  padding-left: 1.25rem;
-  list-style: disc;
-  color: var(--color-text-2);
-  line-height: 1.8;
-`
-
-const Steps = styled.ol`
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  color: var(--color-text-2);
-  line-height: 1.7;
 `
 
 const ActionLink = styled.a`

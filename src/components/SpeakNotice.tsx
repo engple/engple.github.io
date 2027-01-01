@@ -51,8 +51,10 @@ const SpeakNotice: React.FC<SpeakNoticeProps> = ({
   const copy = getCopy(slot, expression)
 
   return (
-    <Panel ref={panelRef} aria-label="스픽 광고" data-nosnippet>
-      <Label>광고 · 스픽 새해 프로모션 {deadline}</Label>
+    <Panel ref={panelRef} aria-label="스픽 새해 프로모션" data-nosnippet>
+      <Label>
+        {slot === "middle_c" && "광고 · "}스픽 새해 프로모션 {deadline}
+      </Label>
       <Heading>{copy.heading}</Heading>
       <Description>{copy.description}</Description>
       {slot === "middle_c" ? (
@@ -79,7 +81,7 @@ const SpeakNotice: React.FC<SpeakNoticeProps> = ({
           {copy.action}
         </NoticeLink>
       )}
-      {/* The /speak/ page carries this line for the other slots. */}
+      {/* The /speak/ page carries the ad disclosure for the other slots. */}
       {slot === "middle_c" && (
         <Disclosure>
           [본 게시물은 파트너스 활동의 일환으로 소정의 수수료를 받습니다.]

@@ -50,7 +50,7 @@ const SpeakPage: React.FC<PageProps<object, object, SpeakPageState | null>> = ({
   useEffect(() => setSource(location.state ?? undefined), [location.state])
   const expression = source?.expression
 
-  const trackOutbound = (position: "top" | "bottom") =>
+  const trackOutbound = (position: "top" | "middle" | "bottom") =>
     trackEvent("speak_outbound_click", {
       position,
       slug: source?.slug ?? "direct",
@@ -98,7 +98,7 @@ const SpeakPage: React.FC<PageProps<object, object, SpeakPageState | null>> = ({
             안내로는 <strong>20분 수업에 100문장</strong>을 말하게 됩니다.
           </TestResult>
           {deadline && (
-            <TopAction>
+            <DesktopAction>
               <ActionLink
                 href={getSpeakPromotionUrl(source?.slot)}
                 rel="sponsored nofollow"
@@ -107,7 +107,7 @@ const SpeakPage: React.FC<PageProps<object, object, SpeakPageState | null>> = ({
                 스픽 새해 프로모션 보기
               </ActionLink>
               <ActionNote>{deadline} · 눌러도 바로 결제되지 않아요</ActionNote>
-            </TopAction>
+            </DesktopAction>
           )}
 
           <Section>
@@ -166,6 +166,18 @@ const SpeakPage: React.FC<PageProps<object, object, SpeakPageState | null>> = ({
               label="AI와 대화하다가 틀린 문장을 고치고, been 뒤에 to가 필요한 이유를 한국어로 설명하는 스픽 프리톡 화면"
             />
           </Section>
+          {deadline && (
+            <DesktopAction>
+              <ActionLink
+                href={getSpeakPromotionUrl(source?.slot)}
+                rel="sponsored nofollow"
+                onClick={() => trackOutbound("middle")}
+              >
+                스픽 새해 프로모션 보기
+              </ActionLink>
+              <ActionNote>{deadline} · 눌러도 바로 결제되지 않아요</ActionNote>
+            </DesktopAction>
+          )}
 
           <Section>
             <SectionTitle>문법책 대신 쓰기에는 부족해요</SectionTitle>
@@ -475,7 +487,7 @@ const ActionNote = styled.p`
   text-align: center;
 `
 
-const TopAction = styled.div`
+const DesktopAction = styled.div`
   margin-top: var(--sizing-md);
 
   /* The bottom action stays on screen on small devices. */

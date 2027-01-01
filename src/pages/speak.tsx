@@ -313,10 +313,9 @@ const Lead = styled.p`
 
 const Quiz = styled.details`
   padding: var(--padding-md);
-  border: 1px solid var(--color-divider);
-  border-left: 4px solid var(--color-accent);
-  border-radius: var(--border-radius-md);
-  background-color: var(--color-card);
+  /* A speech bubble: the sentence is a reply in a conversation. */
+  border-radius: 20px 20px 4px 20px;
+  background-color: var(--color-primary-soft);
   color: var(--color-text-2);
   line-height: 1.7;
 

@@ -20,6 +20,7 @@ import { rhythm } from "~/src/styles/typography"
 import type Post from "~/src/types/Post"
 
 import Pronunciation from "../components/Pronunciation"
+import SpeakNotice from "../components/SpeakNotice"
 import Adsense from "../components/adsense"
 import ReviewNudge from "../components/retention/ReviewNudge"
 import TableOfContents from "../components/tableOfContents"
@@ -30,6 +31,10 @@ import {
   initializeInlineAdsenseSlots,
   withInlineAdsense,
 } from "../utils/adsense"
+import {
+  splitBeforePractice,
+  toPromotionExpression,
+} from "../utils/speakPromotion"
 import {
   createDefinedTermJsonLd,
   createPracticeQuizJsonLd,
@@ -115,6 +120,8 @@ const BlogPost: React.FC<PageProps<DataProps, PageContext>> = ({
   const organizationId = `${site.siteUrl}/about/#organization`
   const personId = `${site.siteUrl}/about/#person`
   const expression = getExpressionTerm({ category, title, faqs })
+  const promotionExpression = toPromotionExpression(expression)
+  const [studyHtml, practiceHtml] = splitBeforePractice(htmlWithInlineAd)
   const tocHeadings =
     faqItems.length > 0
       ? [
@@ -327,12 +334,28 @@ const BlogPost: React.FC<PageProps<DataProps, PageContext>> = ({
                     extraClassName="lg-only-ads"
                   />
                 </LeftAd>
-                <CenterWrapper>
+                <CenterWrapper as="article">
                   <Markdown
-                    dangerouslySetInnerHTML={{ __html: htmlWithInlineAd }}
+                    as="div"
+                    dangerouslySetInnerHTML={{ __html: studyHtml }}
                     rhythm={rhythm}
                     $hideLeadVisualOnDesktop={hideLeadVisualOnDesktop}
                   />
+                  {practiceHtml && (
+                    <>
+                      <SpeakNotice
+                        slug={slug}
+                        placement="middle"
+                        expression={promotionExpression}
+                      />
+                      <Markdown
+                        as="div"
+                        dangerouslySetInnerHTML={{ __html: practiceHtml }}
+                        rhythm={rhythm}
+                        $hideLeadVisualOnDesktop={false}
+                      />
+                    </>
+                  )}
                 </CenterWrapper>
                 <Pronunciation />
                 <RightWrapper>
@@ -381,6 +404,11 @@ const BlogPost: React.FC<PageProps<DataProps, PageContext>> = ({
                   </FaqList>
                 </FaqSection>
               )}
+              <SpeakNotice
+                slug={slug}
+                placement="end"
+                expression={promotionExpression}
+              />
               <ReviewNudge currentSlug={slug} />
               {continuePosts.length > 0 && (
                 <ContinueSection aria-labelledby="continue-heading">

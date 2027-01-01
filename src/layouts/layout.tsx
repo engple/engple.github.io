@@ -12,7 +12,14 @@ import styledTheme from "~/src/styles/styledTheme"
 
 import ThemeToggleButton from "../components/navBar/themeToggleButton"
 
-const Layout: React.FC<React.PropsWithChildren> = ({ children }) => {
+interface LayoutProps {
+  hideFloatingControls?: boolean
+}
+
+const Layout: React.FC<React.PropsWithChildren<LayoutProps>> = ({
+  children,
+  hideFloatingControls = false,
+}) => {
   const { theme, themeToggler } = useTheme()
   const { menuLinks, title } = useSiteMetadata()
   const copyrightString = `Copyright © ${new Date().getFullYear()} 잉플 (Engple)`
@@ -39,8 +46,12 @@ const Layout: React.FC<React.PropsWithChildren> = ({ children }) => {
             <Copyright aria-label="Copyright">{copyrightString}</Copyright>
           </FooterInner>
         </Footer>
-        <InstallPrompt />
-        <ThemeToggleButton onClick={themeToggler} />
+        {!hideFloatingControls && (
+          <>
+            <InstallPrompt />
+            <ThemeToggleButton onClick={themeToggler} />
+          </>
+        )}
       </ThemeContext.Provider>
     </ThemeProvider>
   )

@@ -28,3 +28,8 @@ export const ONE_DAY_MS = 24 * 60 * 60 * 1000
 
 export const SPEAK_POPUP_VIDEO_URL =
   "https://s3.usespeak.com/web-landing/official/1004_User_Interview_Basic_EunbiCha_1920*1080.mp4"
+
+export const SPEAK_PROMOTION_URL =
+  "https://app.usespeak.com/kr-ko/sale/kr-2027-new-year?utm_source=affiliate_tolt&utm_medium=affiliate"
+
+export const SPEAK_PROMOTION_END = new Date("2027-01-14T00:00:00+09:00")
